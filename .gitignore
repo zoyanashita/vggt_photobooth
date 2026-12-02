@@ -147,3 +147,14 @@ skyseg.onnx
 # pixi environments
 .pixi
 *.egg-info
+
+captures/
+*.ply
+.venv/
+hand_landmarker.task
+photos/
+photos2/
+archive/
+*.blend
+*.blend1
+.DS_Store
