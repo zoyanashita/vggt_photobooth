@@ -1,0 +1,12 @@
+# Packages for the VGGT photobooth (watchers.py).
+# Use this instead of the repo's requirements.txt, which pins an old torch that no longer installs.
+torch
+torchvision
+numpy
+pillow
+huggingface_hub
+einops
+safetensors
+opencv-python
+viser
+mediapipe
