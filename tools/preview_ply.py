@@ -2,8 +2,8 @@
 Quick preview of a VGGT point cloud: true color + sparse "glow" look, from 3 angles.
 
 Usage:
-    python preview_ply.py photos_4views_clean.ply
-    python preview_ply.py photos_4views_clean.ply --glow-points 8000
+    python tools/preview_ply.py photos_4views_clean.ply
+    python tools/preview_ply.py photos_4views_clean.ply --glow-points 8000
 """
 import argparse
 import os

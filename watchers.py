@@ -22,7 +22,8 @@ The booth button also exists in the side panel, and ENTER in this terminal does 
 Terminal commands: ENTER = button,  n + ENTER = new photo,  q + ENTER = quit.
 
 Every photo is archived in captures/shot_XXX/ (camera images, .ply, and saved angles).
-Run this from inside the vggt repo folder (the one with requirements.txt).
+Layout: VGGT's code (Meta's, unchanged) is in third_party/vggt; helper scripts are in tools/.
+Both are found relative to this file, so the booth can be started from any folder.
 First run downloads MediaPipe's small hand model (hand_landmarker.task) next to this script.
 """
 import argparse
@@ -42,6 +43,13 @@ import cv2
 import numpy as np
 import viser
 import viser.transforms as vtf
+
+# VGGT (Meta's code) lives in third_party/vggt and the helper scripts in tools/.
+# Found relative to this file, so it doesn't matter which folder the booth is started from.
+HERE = os.path.dirname(os.path.abspath(__file__))
+for _path in (os.path.join(HERE, "third_party", "vggt"), os.path.join(HERE, "tools")):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
 
 
 # =============================================================== camera sources

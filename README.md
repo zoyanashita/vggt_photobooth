@@ -9,7 +9,7 @@ Made by **Zoya Rahman** for ARTT 479A (Advanced Digital Media Studio: Code + For
 > **This is not my 3D reconstruction model.** The reconstruction is done by VGGT, by Jianyuan Wang, Minghao Chen,
 > Nikita Karaev, Andrea Vedaldi, Christian Rupprecht and David Novotny (Meta AI and the University of Oxford).
 > This repository started as a copy of [facebookresearch/vggt](https://github.com/facebookresearch/vggt) so the booth
-> can run VGGT directly; everything from that project, including its full commit history, is kept unchanged.
+> can run VGGT directly. Their code is kept unchanged in [`third_party/vggt`](third_party/vggt), with its full commit history.
 > See [Credits](#credits) and [What's mine and what's VGGT's](#whats-mine-and-whats-vggts).
 
 ## How it works
@@ -63,18 +63,30 @@ kept out of git because it contains visitors' faces.
 
 ## What's mine and what's VGGT's
 
+```
+README.md               this file
+watchers.py             the booth                                  (mine)
+setup_mac.sh            one-time setup                             (mine)
+run_booth.sh            start the booth full screen                (mine)
+requirements-booth.txt  Python packages for the booth              (mine)
+tools/                  helper scripts                             (mine)
+third_party/vggt/       VGGT, by Meta AI and Oxford, unchanged     (not mine)
+LICENSE.txt             VGGT's license, unchanged                  (not mine)
+```
+
 **Written for this project** (by me):
 
 | File | What it does |
 |---|---|
 | `watchers.py` | The booth: camera capture, VGGT calls, the step-by-step explanation, hand gestures (MediaPipe), the 3D viewer (viser) and on-screen prompts |
-| `capture_rig.py` | Support for FLIR/Teledyne Blackfly cameras (`--blackfly`) |
-| `test_vggt.py`, `preview_ply.py` | Run VGGT on a folder of photos and preview the result |
+| `tools/capture_rig.py` | Support for FLIR/Teledyne Blackfly cameras (`--blackfly`) |
+| `tools/test_vggt.py`, `tools/preview_ply.py` | Run VGGT on a folder of photos (`python tools/test_vggt.py photos/`) and preview the result |
 | `requirements-booth.txt`, `setup_mac.sh`, `run_booth.sh` | Installing and launching the booth |
 | `README.md` | This file |
 
-**From VGGT, unchanged:** everything else, including the `vggt/` model code, `training/`, `examples/`, `docs/`,
-the demo scripts, `LICENSE.txt`, and VGGT's own readme, kept as [`README_VGGT.md`](README_VGGT.md).
+**From VGGT, unchanged:** everything in [`third_party/vggt`](third_party/vggt): the `vggt/` model code,
+`training/`, `examples/`, `docs/`, the demo scripts, and VGGT's own [README](third_party/vggt/README.md);
+plus `LICENSE.txt`, kept at the top so the license is easy to find.
 
 ## Credits
 

@@ -1,10 +1,10 @@
 """
 VGGT feasibility test for The Watchers.
 
-Usage (run from inside the cloned vggt repo folder):
-    python test_vggt.py photos/                 # clean images
-    python test_vggt.py photos/ --degrade       # mimic cheap camera modules
-    python test_vggt.py photos/ --conf 50       # keep only the most confident 50% of points
+Usage (from the repo's top folder, with the booth environment active):
+    python tools/test_vggt.py photos/                 # clean images
+    python tools/test_vggt.py photos/ --degrade       # mimic cheap camera modules
+    python tools/test_vggt.py photos/ --conf 50       # keep only the most confident 50% of points
 
 Outputs a .ply point cloud you can open in Blender.
 """
@@ -12,10 +12,14 @@ import argparse
 import glob
 import io
 import os
+import sys
 import tempfile
 import time
 
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")  # let unsupported ops fall back to CPU
+
+# VGGT's code lives in ../third_party/vggt (relative to this file)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "third_party", "vggt"))
 
 import numpy as np
 import torch
