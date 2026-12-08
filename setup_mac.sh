@@ -39,6 +39,15 @@ if [ ! -f hand_landmarker.task ]; then
     https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
 fi
 
+echo "== Downloading the booth fonts (Young Serif + Inter, SIL Open Font License) =="
+mkdir -p assets/fonts
+F=https://cdn.jsdelivr.net/fontsource/fonts
+[ -f assets/fonts/Display.ttf ] || curl -fL -o assets/fonts/Display.ttf "$F/young-serif@latest/latin-400-normal.ttf"
+for w in 400 500 600; do
+  [ -f assets/fonts/Inter-$w.ttf ] || curl -fL -o assets/fonts/Inter-$w.ttf "$F/inter@latest/latin-$w-normal.ttf"
+done
+ls assets/fonts
+
 echo "== Cameras this Mac can see =="
 python watchers.py --list-cams || true
 
