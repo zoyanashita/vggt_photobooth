@@ -59,14 +59,14 @@ figcaption b{color:var(--ink);font-weight:600}
 <figure style="margin-top:36px">
   <div class="teaser">
     <div><img src="img/photo.png" alt="Webcam photo of the artist" style="object-position:50% 40%"><span>(a) Input photo</span></div>
-    <div><img src="img/unfold.png" alt="Grayscale depth map of a person, bright in front" style="object-position:50% 35%"><span>(b) Predicted depth</span></div>
+    <div><img src="img/depth.jpg" alt="Grayscale depth map of a person, bright in front" style="object-position:50% 35%"><span>(b) Predicted depth</span></div>
     <div><img src="img/cloud.png" alt="The reconstructed point cloud seen at an angle" style="object-position:50% 70%"><span>(c) Point cloud</span></div>
   </div>
   <figcaption><b>Figure 1.</b> The three stages the booth shows each visitor. Frames are from different test sessions with an earlier version of the interface.</figcaption>
 </figure>
 
 <h2>Overview</h2>
-<p>VGGT Photobooth is an interactive installation. A visitor poses in front of a vertical screen and pinches to take a photo. <a href="https://github.com/facebookresearch/vggt">VGGT</a> (Wang et al., CVPR 2025) predicts a depth and camera pose for every pixel, and the booth turns that prediction into a 3D point cloud.</p>
+<p>VGGT Photobooth is an interactive installation. A visitor poses in front of a vertical screen and pinches to take a photo. <a href="https://github.com/facebookresearch/vggt">VGGT</a> (Wang et al., CVPR 2025) predicts a depth value for every pixel, along with the camera's intrinsics and pose for the frame, and the booth turns that prediction into a 3D point cloud.</p>
 <p>Rather than presenting the reconstruction as finished, the booth plays back how it was made, then lets the visitor turn the result with hand gestures. From the front the reconstruction reads as the visitor; from the side it is a thin shell with nothing behind the face. That gap between a convincing view and an incomplete geometry is the subject of the piece.</p>
 
 <figure>
@@ -75,7 +75,8 @@ figcaption b{color:var(--ink);font-weight:600}
 </figure>
 
 <h2>Method</h2>
-<p>One USB webcam captures a single frame. VGGT-1B predicts a depth map and camera intrinsics and extrinsics. Each pixel <i>p</i> is unprojected to a 3D point <i>X</i> = <i>C</i> + <i>d</i>(<i>p</i>)·<i>R</i><sup>⊤</sup><i>K</i><sup>−1</sup><i>p</i>, where <i>C</i> is the camera centre, <i>d</i> the predicted depth, <i>R</i> the rotation and <i>K</i> the intrinsics. Low-confidence points and points far from the subject are dropped before display.</p>
+<p>One USB webcam captures a single frame. VGGT-1B predicts a per-pixel depth map with a per-pixel confidence score, and one set of camera intrinsics and extrinsics for the frame. Each pixel <i>p</i> (in homogeneous coordinates) is unprojected to a 3D point <i>X</i> = <i>C</i> + <i>d</i>(<i>p</i>)·<i>R</i><sup>⊤</sup><i>K</i><sup>−1</sup><i>p</i>, where <i>C</i> is the camera centre, <i>d</i> the predicted depth, <i>R</i> the camera rotation and <i>K</i> the intrinsics.</p>
+<p>Before display, points below the 30th percentile of VGGT's confidence scores are dropped (a relative cut per capture, not a fixed value; adjustable in the booth's settings). The cloud is then centred and scaled so the subject's head and shoulders span roughly one unit in radius, and points more than 2.6 units from that centre (mostly the wall and room behind the visitor) are removed.</p>
 <p>The booth then animates that computation in three steps: the photo, the depth map, and each pixel travelling along its camera ray to its predicted depth. After the animation, the point cloud sweeps slowly across the front view until a visitor takes control.</p>
 <figure>
   <img src="img/unfold.png" alt="Depth map lifting into 3D, with lines tracing back to the camera on the left" loading="lazy">
@@ -102,10 +103,10 @@ th{font-weight:600}
 </table>
 <figure>
   <div class="pair">
-    <img src="img/hallwa.jpeg" alt="The vertical display mounted in a hallway" loading="lazy">
-    <img src="img/exhibit.jpeg" alt="The display with a printout of the VGGT paper beside it" loading="lazy">
+    <img src="img/hallwa.jpeg" alt="A student's reconstruction left on the booth's display" loading="lazy">
+    <img src="img/exhibit.jpeg" alt="Another student's reconstruction left on the booth's display" loading="lazy">
   </div>
-  <figcaption><b>Figure 5.</b> Examples students have left on the installation on a 1080 × 1920 vertical display in the Immersive Media Design department, driven by a Mac mini.</figcaption>
+  <figcaption><b>Figure 4.</b> Reconstructions that students left on the booth after trying it.</figcaption>
 </figure>
 
 <style>
@@ -123,10 +124,10 @@ th{font-weight:600}
 </ul>
 <figure>
   <div class="pair">
-    <img src="img/hallway.jpeg" alt="The vertical display mounted in a hallway" loading="lazy">
-    <img src="img/hallway.jpg" alt="The display with a printout of the VGGT paper beside it" loading="lazy">
+    <img src="img/hallway.jpeg" alt="The booth's vertical display mounted in the department hallway" loading="lazy">
+    <img src="img/hallway.jpg" alt="The booth's display seen from along the hallway" loading="lazy">
   </div>
-  <figcaption><b>Figure 4.</b> The installation on a 1080 × 1920 vertical display in the Immersive Media Design department, driven by a Mac mini.</figcaption>
+  <figcaption><b>Figure 5.</b> The exhibit setup: a 1080 × 1920 vertical display in the Immersive Media Design department hallway, driven by a Mac mini with one USB webcam.</figcaption>
 </figure>
 
 <style>
