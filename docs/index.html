@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VGGT Photobooth</title>
+<meta name="claude:search" content="A plain academic-style project page for VGGT Photobooth, an interactive installation that reconstructs a visitor in 3D from one webcam photo with VGGT and shows the photo, the predicted depth and the point cloud. It has a teaser figure, overview, method, interaction, development timeline and credits, with links to a demo video and code.">
+<style>
+/* VOICE: a plain research project page, as papers have.
+   IDEA: the standard academic project page: title, author, links, teaser, sections.
+   PICTURE: one teaser figure of the three stages (photo, depth, point cloud).
+   COLOUR and TYPE: white and near-black, link blue only; system sans throughout.
+   LAYOUT: one centred 860px column, figures full column width, captions under each. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161616);--ink:light-dark(#1d1d1f,#ececec);--soft:light-dark(#5b5b60,#a8a8ad);--line:light-dark(#e3e3e6,#333336);--link:light-dark(#1a5fb4,#8ab4f8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:clamp(36px,6vw,72px) max(5vw,18px) 72px}
+h1{font-size:clamp(30px,4.6vw,40px);line-height:1.15;font-weight:600;margin:0;text-align:center;letter-spacing:-0.01em}
+h2{font-size:22px;font-weight:600;margin:48px 0 12px;line-height:1.25}
+p{margin:0 0 14px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+figure{margin:24px 0 8px}
+img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+figcaption{font-size:14.5px;color:var(--soft);margin-top:8px;line-height:1.5}
+figcaption b{color:var(--ink);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.meta{text-align:center;margin-top:14px}
+.author{font-size:18px}
+.aff{font-size:15px;color:var(--soft);margin-top:2px}
+.links{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:20px}
+.links a{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 18px;border-radius:21px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:500}
+.links a:hover{text-decoration:none;opacity:.86}
+.links a:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.links svg{width:16px;height:16px}
+</style>
+<h1>VGGT Photobooth: Showing Visitors How a Machine Rebuilds Them in 3D</h1>
+<div class="meta">
+  <div class="author">Zoya Rahman</div>
+  <div class="aff">University of Maryland · ARTT 479A: Code + Form, Fall 2026 · Advisor: Cy Keener</div>
+  <div class="links">
+    <a href="https://drive.google.com/file/d/1GIk_OWrg0tbcPiOrVgbeEiBsMk1IcYGX/view?usp=sharing"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Video</a>
+    <a href="https://github.com/zoyanashita/vggt_photobooth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Code</a>
+  </div>
+</div>
+
+<style>
+.teaser{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.teaser img{aspect-ratio:4/3;object-fit:cover;background:#000}
+.teaser span{display:block;text-align:center;font-size:14px;color:var(--soft);margin-top:6px}
+@media(max-width:560px){.teaser{grid-template-columns:1fr}}
+</style>
+<figure style="margin-top:36px">
+  <div class="teaser">
+    <div><img src="img/photo.png" alt="Webcam photo of the artist" style="object-position:50% 40%"><span>(a) Input photo</span></div>
+    <div><img src="img/unfold.png" alt="Grayscale depth map of a person, bright in front" style="object-position:50% 35%"><span>(b) Predicted depth</span></div>
+    <div><img src="img/cloud.png" alt="The reconstructed point cloud seen at an angle" style="object-position:50% 70%"><span>(c) Point cloud</span></div>
+  </div>
+  <figcaption><b>Figure 1.</b> The three stages the booth shows each visitor. Frames are from different test sessions with an earlier version of the interface.</figcaption>
+</figure>
+
+<h2>Overview</h2>
+<p>VGGT Photobooth is an interactive installation. A visitor poses in front of a vertical screen and pinches to take a photo. <a href="https://github.com/facebookresearch/vggt">VGGT</a> (Wang et al., CVPR 2025) predicts a depth and camera pose for every pixel, and the booth turns that prediction into a 3D point cloud.</p>
+<p>Rather than presenting the reconstruction as finished, the booth plays back how it was made, then lets the visitor turn the result with hand gestures. From the front the reconstruction reads as the visitor; from the side it is a thin shell with nothing behind the face. That gap between a convincing view and an incomplete geometry is the subject of the piece.</p>
+
+<figure>
+  <img src="img/gap.jpg" alt="Reconstructions from six photos seen from the front and the side" loading="lazy">
+  <figcaption><b>Figure 2.</b> An early multi-view test (six photos). Front views hold up; side views collapse into a thin relief.</figcaption>
+</figure>
+
+<h2>Method</h2>
+<p>One USB webcam captures a single frame. VGGT-1B predicts a depth map and camera intrinsics and extrinsics. Each pixel <i>p</i> is unprojected to a 3D point <i>X</i> = <i>C</i> + <i>d</i>(<i>p</i>)·<i>R</i><sup>⊤</sup><i>K</i><sup>−1</sup><i>p</i>, where <i>C</i> is the camera centre, <i>d</i> the predicted depth, <i>R</i> the rotation and <i>K</i> the intrinsics. Low-confidence points and points far from the subject are dropped before display.</p>
+<p>The booth then animates that computation in three steps: the photo, the depth map, and each pixel travelling along its camera ray to its predicted depth. After the animation, the point cloud sweeps slowly across the front view until a visitor takes control.</p>
+<figure>
+  <img src="img/unfold.png" alt="Depth map lifting into 3D, with lines tracing back to the camera on the left" loading="lazy">
+  <figcaption><b>Figure 3.</b> The unprojection step as shown on screen: pixels move from the camera (left) along their rays to their predicted depth.</figcaption>
+</figure>
+
+<style>
+table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:15.5px}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair img{aspect-ratio:3/4;object-fit:cover}
+</style>
+<h2>Interaction</h2>
+<p>The booth has no mouse, keyboard or touchscreen. MediaPipe Hand Landmarker tracks the visitor's hands from the same webcam, and on-screen prompts fill as a gesture is held.</p>
+<table>
+  <thead><tr><th>Gesture</th><th>Action</th></tr></thead>
+  <tbody>
+    <tr><td>Pinch and hold</td><td>Take the photo, skip the explanation, save the current view</td></tr>
+    <tr><td>Fist and move</td><td>Rotate and tilt the point cloud</td></tr>
+    <tr><td>Two fists, pull apart</td><td>Zoom</td></tr>
+    <tr><td>Wave</td><td>Start over</td></tr>
+  </tbody>
+</table>
+<figure>
+  <div class="pair">
+    <img src="img/hallwa.jpeg" alt="The vertical display mounted in a hallway" loading="lazy">
+    <img src="img/exhibit.jpeg" alt="The display with a printout of the VGGT paper beside it" loading="lazy">
+  </div>
+  <figcaption><b>Figure 5.</b> Examples students have left on the installation on a 1080 × 1920 vertical display in the Immersive Media Design department, driven by a Mac mini.</figcaption>
+</figure>
+
+<style>
+.tl{margin:0;padding-left:20px}
+.tl li{margin-bottom:6px}
+</style>
+<h2>Development</h2>
+<p>The project changed direction early: it began as a proposal for resin-printed desk robots and became a reconstruction piece after the first VGGT tests.</p>
+<ul class="tl">
+  <li><b>Nov 11.</b> First VGGT tests on a MacBook: four phone photos in about 8 seconds; six photos show the front/side gap.</li>
+  <li><b>Nov 16–18.</b> VGGT on an RTX 4070 PC with three synchronized FLIR Blackfly cameras; a live browser viewer.</li>
+  <li><b>Nov 23.</b> The explanation sequence: photo, depth, unprojection.</li>
+  <li><b>Dec 2.</b> Hand-gesture control; moved to a single webcam and a Mac mini for the exhibit.</li>
+  <li><b>Dec 7–8.</b> Interface redesign for the vertical display.</li>
+</ul>
+<figure>
+  <div class="pair">
+    <img src="img/hallway.jpeg" alt="The vertical display mounted in a hallway" loading="lazy">
+    <img src="img/hallway.jpg" alt="The display with a printout of the VGGT paper beside it" loading="lazy">
+  </div>
+  <figcaption><b>Figure 4.</b> The installation on a 1080 × 1920 vertical display in the Immersive Media Design department, driven by a Mac mini.</figcaption>
+</figure>
+
+<style>
+.credits{font-size:15px;color:var(--soft)}
+pre{background:light-dark(#f5f5f7,#202022);border:1px solid var(--line);padding:14px;overflow-x:auto;font-size:13px;line-height:1.5;margin:8px 0 0}
+</style>
+<h2>Credits</h2>
+<div class="credits">
+  <p>3D reconstruction uses VGGT and its VGGT-1B checkpoint, released for non-commercial use; this is a non-commercial student project. Hand tracking: MediaPipe Hand Landmarker (Google). 3D viewer: viser (Nerfstudio). Advisor: Cy Keener.</p>
+<pre>@inproceedings{wang2025vggt,
+  title={VGGT: Visual Geometry Grounded Transformer},
+  author={Wang, Jianyuan and Chen, Minghao and Karaev, Nikita and Vedaldi, Andrea and Rupprecht, Christian and Novotny, David},
+  booktitle={CVPR},
+  year={2025}
+}</pre>
+</div>
+
+</main>
+</body>
+</html>
