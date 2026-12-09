@@ -4,6 +4,8 @@ A gesture-controlled 3D photobooth. Visitors pose and pinch to take a photo; [VG
 turns the photo into a 3D point cloud while the booth shows, step by step, how it does it; then visitors grab
 the result with their hands to turn, tilt, and zoom it, and pinch to save the angle they like.
 
+[Website Documentation](https://zoyanashita.github.io/vggt_photobooth/)
+
 Made by **Zoya Rahman** for ARTT 479A (Advanced Digital Media Studio: Code + Form), University of Maryland, Fall 2026.
 
 > **This is not my 3D reconstruction model.** The reconstruction is done by VGGT, by Jianyuan Wang, Minghao Chen,
