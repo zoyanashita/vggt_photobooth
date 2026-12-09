@@ -14,7 +14,8 @@ Made by **Zoya Rahman** for ARTT 479A (Advanced Digital Media Studio: Code + For
 
 ## How it works
 
-1. **Mirror:** the screen shows a live camera view. Visitors pinch and hold to start a 3-2-1 countdown.
+1. **Welcome:** the screen explains the booth, shows a live camera mirror and the four gestures. Visitors pinch
+   and hold to start a 3-2-1 countdown (wave to cancel).
 2. **Reconstruction:** VGGT predicts, for every pixel, how far away it is and where the camera was.
 3. **Explanation:** the booth shows the photo, then the predicted depth (bright = near), then every pixel
    travelling along its camera's line of sight to that depth, which is exactly how the point cloud is built.
@@ -28,7 +29,7 @@ Made by **Zoya Rahman** for ARTT 479A (Advanced Digital Media Studio: Code + For
 | Pinch and hold | Take the photo / skip the explanation / save this angle |
 | Fist, then move | Turn (left/right) and tilt (up/down); open your hand to let go |
 | Two fists, pull apart | Zoom |
-| Wave goodbye | Start over |
+| Wave goodbye | Start over (or cancel the countdown) |
 | Point, then flick right / left | Hide / show the side panel |
 
 Keyboard backups in the Terminal: Enter = the booth button, `n` = start over, `h` = panel, `q` = quit.
@@ -37,7 +38,8 @@ Keyboard backups in the Terminal: Enter = the booth button, `n` = start over, `h
 
 1. Install Apple's command line tools (gives you `git`): `xcode-select --install`
 2. Install Python 3.12 from python.org if `python3.12 --version` doesn't work (MediaPipe needs 3.10 to 3.12).
-3. Clone and run setup (downloads about 5 GB, so do it on good internet before an exhibit):
+3. Clone and run setup (downloads about 5 GB, including the VGGT model, the hand-tracking model and the fonts,
+   so do it on good internet before an exhibit):
    ```bash
    git clone https://github.com/zoyanashita/vggt_photobooth.git
    cd vggt_photobooth
@@ -57,6 +59,7 @@ Vertical screen, camera 0, side panel hidden, Chrome full screen (kiosk) if inst
 - `--cams 1`: a different camera (list them with `source .venv/bin/activate && python watchers.py --list-cams`)
 - `--rotate-camera 90` or `270`: webcam mounted on its side (or showing you sideways)
 - `--layout landscape`: horizontal screen
+- `--palette lilac`: other colour schemes: `blush` (default), `lilac`, `sage`, `sky`, `sunny`
 
 Stop with Cmd+Q on the browser, then Ctrl+C in Terminal. Saved photos and angles go to `captures/`, which is
 kept out of git because it contains visitors' faces.
@@ -70,6 +73,7 @@ setup_mac.sh            one-time setup                             (mine)
 run_booth.sh            start the booth full screen                (mine)
 requirements-booth.txt  Python packages for the booth              (mine)
 tools/                  helper scripts                             (mine)
+assets/                 drawings (flower, camera) and fonts        (drawings mine; fonts SIL OFL)
 third_party/vggt/       VGGT, by Meta AI and Oxford, unchanged     (not mine)
 LICENSE.txt             VGGT's license, unchanged                  (not mine)
 ```
@@ -78,9 +82,10 @@ LICENSE.txt             VGGT's license, unchanged                  (not mine)
 
 | File | What it does |
 |---|---|
-| `watchers.py` | The booth: camera capture, VGGT calls, the step-by-step explanation, hand gestures (MediaPipe), the 3D viewer (viser) and on-screen prompts |
+| `watchers.py` | The booth: camera capture, VGGT calls, the step-by-step explanation, hand gestures (MediaPipe), the 3D viewer (viser), the photobooth screens and on-screen prompts |
 | `tools/capture_rig.py` | Support for FLIR/Teledyne Blackfly cameras (`--blackfly`) |
 | `tools/test_vggt.py`, `tools/preview_ply.py` | Run VGGT on a folder of photos (`python tools/test_vggt.py photos/`) and preview the result |
+| `assets/flower.png`, `assets/camera.png` | My drawings for the booth screens |
 | `requirements-booth.txt`, `setup_mac.sh`, `run_booth.sh` | Installing and launching the booth |
 | `README.md` | This file |
 
@@ -95,6 +100,8 @@ plus `LICENSE.txt`, kept at the top so the license is easy to find.
   Paper: https://arxiv.org/abs/2503.11651
 - **MediaPipe Hand Landmarker** (Google) for hand tracking.
 - **viser** (Nerfstudio project) for the browser-based 3D viewer.
+- **Young Serif** (Bastien Sozeau) and **Inter** (Rasmus Andersson), both under the SIL Open Font License,
+  downloaded by `setup_mac.sh`.
 - Course instructor and advisor: Cy Keener.
 
 If you use VGGT, please cite the authors:
